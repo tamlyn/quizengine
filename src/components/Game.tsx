@@ -1,6 +1,5 @@
-import { useRef, useCallback } from "react";
-import { Canvas } from "@react-three/fiber";
-import { useFrame } from "@react-three/fiber";
+import { useState, useCallback } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Player } from "../objects/Player";
 import { Track } from "../objects/Track";
 import { GateManager } from "../objects/GateSet";
@@ -24,7 +23,11 @@ function LaneIndicators() {
       {Array.from({ length: LANE_COUNT + 1 }, (_, i) => {
         const x = laneX(0) - 1.5 + i * 3;
         return (
-          <mesh key={i} position={[x, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh
+            key={i}
+            position={[x, 0.01, 0]}
+            rotation={[-Math.PI / 2, 0, 0]}
+          >
             <planeGeometry args={[0.05, 2000]} />
             <meshBasicMaterial color="#ffffff" transparent opacity={0.15} />
           </mesh>
@@ -35,17 +38,14 @@ function LaneIndicators() {
 }
 
 export function Game() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const phase = useGameStore((s) => s.phase);
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
 
-  useSwipe(canvasRef.current);
+  useSwipe(canvasEl);
   useKeyboard();
 
   const setRef = useCallback((el: HTMLCanvasElement | null) => {
-    (canvasRef as React.MutableRefObject<HTMLCanvasElement | null>).current = el;
+    setCanvasEl(el);
   }, []);
-
-  if (phase !== "playing") return null;
 
   return (
     <>

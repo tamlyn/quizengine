@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Gate } from "./Gate";
 import { useGameStore } from "../store";
@@ -19,14 +19,12 @@ export function GateSet({ question, gateZ }: GateSetProps) {
     const state = useGameStore.getState();
     if (passed.current || state.phase !== "playing") return;
 
-    // Player crosses this gate set
     if (state.playerZ <= gateZ && gateZ - state.playerZ < 2) {
       passed.current = true;
 
       const isCorrect = state.lane === question.correctLane;
       state.answerGate(isCorrect);
 
-      // Consume magnet after use
       if (state.magnetActive) {
         useGameStore.setState({ magnetActive: false });
       }
@@ -49,46 +47,48 @@ export function GateSet({ question, gateZ }: GateSetProps) {
   );
 }
 
-/**
- * Manages a scrolling set of gate groups.
- * Generates gates ahead of the player and removes those far behind.
- */
+interface GateEntry {
+  z: number;
+  questionIndex: number;
+}
+
 export function GateManager() {
-  const gatesRef = useRef<{ z: number; questionIndex: number }[]>([]);
+  const [gates, setGates] = useState<GateEntry[]>([]);
   const nextGateZ = useRef(-GATE_SPACING);
-
-  // Subscribe to question changes to trigger re-render when index advances
-  useGameStore((s) => s.currentQuestionIndex);
   const questions = useGameStore((s) => s.questions);
-  const playerZ = useGameStore((s) => s.playerZ);
 
-  // Ensure we always have gates ahead
-  while (nextGateZ.current > playerZ - GATE_SPACING * 4) {
-    gatesRef.current.push({
-      z: nextGateZ.current,
-      questionIndex: gatesRef.current.length,
-    });
-    nextGateZ.current -= GATE_SPACING;
-  }
+  useFrame(() => {
+    const { playerZ } = useGameStore.getState();
+    let changed = false;
+    let current = gates;
 
-  // Remove gates far behind
-  gatesRef.current = gatesRef.current.filter(
-    (g) => g.z > playerZ - GATE_SPACING,
-  );
+    // Spawn gates ahead of the player
+    while (nextGateZ.current > playerZ - GATE_SPACING * 4) {
+      current = [
+        ...current,
+        { z: nextGateZ.current, questionIndex: current.length },
+      ];
+      nextGateZ.current -= GATE_SPACING;
+      changed = true;
+    }
+
+    // Remove gates far behind the player (z > playerZ means behind in -Z movement)
+    const filtered = current.filter((g) => g.z < playerZ + GATE_SPACING);
+    if (filtered.length !== current.length) {
+      current = filtered;
+      changed = true;
+    }
+
+    if (changed) setGates(current);
+  });
 
   return (
     <>
-      {gatesRef.current.map((gate) => {
+      {gates.map((gate) => {
         const qIdx = gate.questionIndex % questions.length;
         const q = questions[qIdx];
         if (!q) return null;
-        return (
-          <GateSet
-            key={gate.z}
-            question={q}
-            gateZ={gate.z}
-          />
-        );
+        return <GateSet key={gate.z} question={q} gateZ={gate.z} />;
       })}
     </>
   );
