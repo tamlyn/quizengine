@@ -11,7 +11,7 @@ beforeEach(() => {
     phase: "start",
     lane: 1,
     playerZ: 0,
-    speed: 20,
+    speed: 10,
     score: 0,
     streak: 0,
     comboMultiplier: 1,
