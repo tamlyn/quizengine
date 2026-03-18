@@ -8,7 +8,7 @@ import { Environment } from "../objects/Environment";
 import { useGameStore } from "../store";
 import { useSwipe, useKeyboard } from "../hooks/useSwipe";
 import { HUD } from "./HUD";
-import { LANE_COUNT, laneX } from "../constants";
+import { LANE_COUNT, LANE_WIDTH, laneX } from "../constants";
 
 function GameLoop() {
   useFrame((_, delta) => {
@@ -21,7 +21,7 @@ function LaneIndicators() {
   return (
     <group>
       {Array.from({ length: LANE_COUNT + 1 }, (_, i) => {
-        const x = laneX(0) - 1.5 + i * 3;
+        const x = laneX(0) - LANE_WIDTH / 2 + i * LANE_WIDTH;
         return (
           <mesh
             key={i}

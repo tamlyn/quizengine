@@ -55,6 +55,7 @@ interface GateEntry {
 export function GateManager() {
   const gatesRef = useRef<GateEntry[]>([]);
   const nextGateZ = useRef(-GATE_SPACING);
+  const nextQuestionIndex = useRef(0);
   const [, forceRender] = useState(0);
 
   const questions = useGameStore((s) => s.questions);
@@ -64,6 +65,7 @@ export function GateManager() {
     if (phase === "playing") {
       gatesRef.current = [];
       nextGateZ.current = -GATE_SPACING;
+      nextQuestionIndex.current = 0;
     }
   }, [phase]);
 
@@ -76,7 +78,7 @@ export function GateManager() {
     while (nextGateZ.current > playerZ - GATE_SPACING * 4) {
       gatesRef.current.push({
         z: nextGateZ.current,
-        questionIndex: gatesRef.current.length,
+        questionIndex: nextQuestionIndex.current++,
       });
       nextGateZ.current -= GATE_SPACING;
       changed = true;

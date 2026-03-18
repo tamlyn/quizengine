@@ -43,9 +43,9 @@ export function Gate({
     }
   });
 
-  const gateHeight = 4;
+  const gateHeight = 4.5;
   const gateWidth = LANE_WIDTH - 0.3;
-  const pillarWidth = 0.15;
+  const pillarWidth = 0.18;
 
   const fillColour = highlight ? "#f1c40f" : "#2c3e50";
   const fillOpacity = highlight ? 0.7 : 0.55;
@@ -80,8 +80,8 @@ export function Gate({
       {/* Answer text */}
       <Text
         position={[0, gateHeight / 2, 0.12]}
-        fontSize={0.55}
-        maxWidth={gateWidth - 0.4}
+        fontSize={0.7}
+        maxWidth={gateWidth - 0.5}
         textAlign="center"
         anchorY="middle"
         color="white"

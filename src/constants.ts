@@ -1,5 +1,5 @@
 export const LANE_COUNT = 4;
-export const LANE_WIDTH = 3;
+export const LANE_WIDTH = 4;
 export const TRACK_WIDTH = LANE_COUNT * LANE_WIDTH;
 export const SEGMENT_LENGTH = 100;
 export const SEGMENT_COUNT = 5;
