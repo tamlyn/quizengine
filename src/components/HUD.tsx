@@ -26,11 +26,9 @@ export function HUD() {
       </div>
 
       <div className="hud-status">
-        {wrongCount > 0 && (
-          <div className="hud-lives">
-            {"❤️".repeat(3 - wrongCount)}{"🖤".repeat(wrongCount)}
-          </div>
-        )}
+        <div className="hud-lives">
+          {"❤️".repeat(3 - wrongCount)}{"🖤".repeat(wrongCount)}
+        </div>
         {shieldActive && <div className="hud-powerup">🛡️</div>}
         {doublePointsRemaining > 0 && (
           <div className="hud-powerup">2x ({doublePointsRemaining})</div>

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Gate } from "./Gate";
 import { useGameStore } from "../store";
@@ -53,38 +53,47 @@ interface GateEntry {
 }
 
 export function GateManager() {
-  const [gates, setGates] = useState<GateEntry[]>([]);
+  const gatesRef = useRef<GateEntry[]>([]);
   const nextGateZ = useRef(-GATE_SPACING);
+  const [, forceRender] = useState(0);
+
   const questions = useGameStore((s) => s.questions);
+  const phase = useGameStore((s) => s.phase);
+
+  useEffect(() => {
+    if (phase === "playing") {
+      gatesRef.current = [];
+      nextGateZ.current = -GATE_SPACING;
+    }
+  }, [phase]);
 
   useFrame(() => {
-    const { playerZ } = useGameStore.getState();
-    let changed = false;
-    let current = gates;
+    const { playerZ, phase: p } = useGameStore.getState();
+    if (p !== "playing") return;
 
-    // Spawn gates ahead of the player
+    let changed = false;
+
     while (nextGateZ.current > playerZ - GATE_SPACING * 4) {
-      current = [
-        ...current,
-        { z: nextGateZ.current, questionIndex: current.length },
-      ];
+      gatesRef.current.push({
+        z: nextGateZ.current,
+        questionIndex: gatesRef.current.length,
+      });
       nextGateZ.current -= GATE_SPACING;
       changed = true;
     }
 
-    // Remove gates far behind the player (z > playerZ means behind in -Z movement)
-    const filtered = current.filter((g) => g.z < playerZ + GATE_SPACING);
-    if (filtered.length !== current.length) {
-      current = filtered;
-      changed = true;
-    }
+    const before = gatesRef.current.length;
+    gatesRef.current = gatesRef.current.filter(
+      (g) => g.z < playerZ + GATE_SPACING,
+    );
+    if (gatesRef.current.length !== before) changed = true;
 
-    if (changed) setGates(current);
+    if (changed) forceRender((v) => v + 1);
   });
 
   return (
     <>
-      {gates.map((gate) => {
+      {gatesRef.current.map((gate) => {
         const qIdx = gate.questionIndex % questions.length;
         const q = questions[qIdx];
         if (!q) return null;

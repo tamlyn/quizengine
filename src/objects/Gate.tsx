@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
-import type { Group } from "three";
+import type { Group, MeshStandardMaterial } from "three";
 import { LANE_WIDTH } from "../constants";
 
 interface GateProps {
@@ -20,12 +20,26 @@ export function Gate({
   onPassed,
 }: GateProps) {
   const groupRef = useRef<Group>(null);
-  const [flashColour, setFlashColour] = useState<string | null>(null);
+  const fillRef = useRef<MeshStandardMaterial>(null);
+  const flashed = useRef(false);
+  const flashTimer = useRef(0);
 
-  useFrame(() => {
-    if (onPassed && flashColour === null) {
-      setFlashColour(isCorrect ? "#2ecc71" : "#e74c3c");
-      setTimeout(() => setFlashColour(null), 400);
+  useFrame((_, delta) => {
+    if (!fillRef.current) return;
+
+    if (onPassed && !flashed.current) {
+      flashed.current = true;
+      flashTimer.current = 0.4;
+      fillRef.current.color.set(isCorrect ? "#2ecc71" : "#e74c3c");
+      fillRef.current.opacity = 0.8;
+    }
+
+    if (flashTimer.current > 0) {
+      flashTimer.current -= delta;
+      if (flashTimer.current <= 0) {
+        fillRef.current.color.set(highlight ? "#f1c40f" : "#2c3e50");
+        fillRef.current.opacity = highlight ? 0.7 : 0.55;
+      }
     }
   });
 
@@ -33,8 +47,8 @@ export function Gate({
   const gateWidth = LANE_WIDTH - 0.3;
   const pillarWidth = 0.15;
 
-  const fillColour = flashColour ?? (highlight ? "#f1c40f" : "#2c3e50");
-  const fillOpacity = flashColour ? 0.8 : highlight ? 0.7 : 0.55;
+  const fillColour = highlight ? "#f1c40f" : "#2c3e50";
+  const fillOpacity = highlight ? 0.7 : 0.55;
 
   return (
     <group ref={groupRef} position={position}>
@@ -57,6 +71,7 @@ export function Gate({
       <mesh position={[0, gateHeight / 2, 0.02]}>
         <planeGeometry args={[gateWidth - pillarWidth, gateHeight - 0.25]} />
         <meshStandardMaterial
+          ref={fillRef}
           color={fillColour}
           transparent
           opacity={fillOpacity}
@@ -72,7 +87,6 @@ export function Gate({
         color="white"
         outlineWidth={0.03}
         outlineColor="black"
-        font={undefined}
       >
         {label}
       </Text>

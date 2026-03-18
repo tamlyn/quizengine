@@ -21,9 +21,15 @@ export function useSwipe(element: HTMLElement | null) {
       const dx = touch.clientX - startX;
       const dy = touch.clientY - startY;
 
-      // Only register horizontal swipes
       if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+        // Horizontal swipe
         useGameStore.getState().switchLane(dx > 0 ? "right" : "left");
+      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        // Tap — switch lane based on which half of the screen was tapped
+        const midX = window.innerWidth / 2;
+        useGameStore
+          .getState()
+          .switchLane(touch.clientX > midX ? "right" : "left");
       }
     }
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Mesh } from "three";
 import { useGameStore, type PowerUpType } from "../store";
@@ -66,41 +66,49 @@ interface SpawnedPowerUp {
 const TYPES: PowerUpType[] = ["shield", "magnet", "doublePoints"];
 
 export function PowerUpManager() {
-  const [spawned, setSpawned] = useState<SpawnedPowerUp[]>([]);
+  const spawnedRef = useRef<SpawnedPowerUp[]>([]);
   const nextSpawnZ = useRef(-GATE_SPACING / 2);
+  const [, forceRender] = useState(0);
+
+  const phase = useGameStore((s) => s.phase);
+
+  useEffect(() => {
+    if (phase === "playing") {
+      spawnedRef.current = [];
+      nextSpawnZ.current = -GATE_SPACING / 2;
+    }
+  }, [phase]);
 
   useFrame(() => {
-    const { playerZ } = useGameStore.getState();
+    const { playerZ, phase: p } = useGameStore.getState();
+    if (p !== "playing") return;
+
     let changed = false;
-    let current = spawned;
 
     while (nextSpawnZ.current > playerZ - GATE_SPACING * 4) {
       if (Math.random() < POWERUP_SPAWN_CHANCE) {
-        current = [
-          ...current,
-          {
-            z: nextSpawnZ.current,
-            lane: Math.floor(Math.random() * LANE_COUNT),
-            type: TYPES[Math.floor(Math.random() * TYPES.length)],
-          },
-        ];
+        spawnedRef.current.push({
+          z: nextSpawnZ.current,
+          lane: Math.floor(Math.random() * LANE_COUNT),
+          type: TYPES[Math.floor(Math.random() * TYPES.length)],
+        });
         changed = true;
       }
       nextSpawnZ.current -= GATE_SPACING;
     }
 
-    const filtered = current.filter((p) => p.z < playerZ + GATE_SPACING);
-    if (filtered.length !== current.length) {
-      current = filtered;
-      changed = true;
-    }
+    const before = spawnedRef.current.length;
+    spawnedRef.current = spawnedRef.current.filter(
+      (p) => p.z < playerZ + GATE_SPACING,
+    );
+    if (spawnedRef.current.length !== before) changed = true;
 
-    if (changed) setSpawned(current);
+    if (changed) forceRender((v) => v + 1);
   });
 
   return (
     <>
-      {spawned.map((p) => (
+      {spawnedRef.current.map((p) => (
         <PowerUpItem
           key={`${p.z}-${p.lane}`}
           type={p.type}
