@@ -1,0 +1,102 @@
+[
+  {
+    "question": "What is the capital of France?",
+    "correct": "Paris",
+    "wrong": ["London", "Berlin", "Madrid"]
+  },
+  {
+    "question": "What is 7 × 8?",
+    "correct": "56",
+    "wrong": ["48", "54", "64"]
+  },
+  {
+    "question": "Which planet is closest to the Sun?",
+    "correct": "Mercury",
+    "wrong": ["Venus", "Mars", "Earth"]
+  },
+  {
+    "question": "What gas do plants absorb?",
+    "correct": "CO₂",
+    "wrong": ["Oxygen", "Nitrogen", "Helium"]
+  },
+  {
+    "question": "How many sides does a hexagon have?",
+    "correct": "6",
+    "wrong": ["5", "7", "8"]
+  },
+  {
+    "question": "Who wrote Romeo and Juliet?",
+    "correct": "Shakespeare",
+    "wrong": ["Dickens", "Austen", "Tolkien"]
+  },
+  {
+    "question": "What is the largest ocean?",
+    "correct": "Pacific",
+    "wrong": ["Atlantic", "Indian", "Arctic"]
+  },
+  {
+    "question": "What is the chemical symbol for water?",
+    "correct": "H₂O",
+    "wrong": ["CO₂", "NaCl", "O₂"]
+  },
+  {
+    "question": "How many continents are there?",
+    "correct": "7",
+    "wrong": ["5", "6", "8"]
+  },
+  {
+    "question": "What colour is chlorophyll?",
+    "correct": "Green",
+    "wrong": ["Blue", "Red", "Yellow"]
+  },
+  {
+    "question": "What is the square root of 144?",
+    "correct": "12",
+    "wrong": ["11", "13", "14"]
+  },
+  {
+    "question": "Which element has the symbol Fe?",
+    "correct": "Iron",
+    "wrong": ["Gold", "Silver", "Copper"]
+  },
+  {
+    "question": "What year did WW2 end?",
+    "correct": "1945",
+    "wrong": ["1944", "1946", "1943"]
+  },
+  {
+    "question": "What is the speed of light (approx)?",
+    "correct": "300,000 km/s",
+    "wrong": ["150,000 km/s", "500,000 km/s", "1,000 km/s"]
+  },
+  {
+    "question": "Which bone is the longest in the human body?",
+    "correct": "Femur",
+    "wrong": ["Tibia", "Humerus", "Radius"]
+  },
+  {
+    "question": "What is 15% of 200?",
+    "correct": "30",
+    "wrong": ["20", "25", "35"]
+  },
+  {
+    "question": "Who painted the Mona Lisa?",
+    "correct": "Da Vinci",
+    "wrong": ["Picasso", "Monet", "Van Gogh"]
+  },
+  {
+    "question": "What is the hardest natural substance?",
+    "correct": "Diamond",
+    "wrong": ["Quartz", "Topaz", "Ruby"]
+  },
+  {
+    "question": "How many degrees in a triangle?",
+    "correct": "180",
+    "wrong": ["90", "270", "360"]
+  },
+  {
+    "question": "What is the capital of Japan?",
+    "correct": "Tokyo",
+    "wrong": ["Kyoto", "Osaka", "Seoul"]
+  }
+]
