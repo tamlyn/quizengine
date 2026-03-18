@@ -8,12 +8,15 @@ import type { PreparedQuestion } from "../questions";
 interface GateSetProps {
   question: PreparedQuestion;
   gateZ: number;
+  questionIndex: number;
 }
 
-export function GateSet({ question, gateZ }: GateSetProps) {
+export function GateSet({ question, gateZ, questionIndex }: GateSetProps) {
   const passed = useRef(false);
 
   const magnetActive = useGameStore((s) => s.magnetActive);
+  const currentQuestionIndex = useGameStore((s) => s.currentQuestionIndex);
+  const isNextGate = questionIndex === currentQuestionIndex;
 
   useFrame(() => {
     const state = useGameStore.getState();
@@ -39,7 +42,7 @@ export function GateSet({ question, gateZ }: GateSetProps) {
           position={[laneX(i), 0, 0]}
           label={option}
           isCorrect={i === question.correctLane}
-          highlight={magnetActive && i === question.correctLane}
+          highlight={magnetActive && isNextGate && i === question.correctLane}
           onPassed={passed.current}
         />
       ))}
@@ -99,7 +102,7 @@ export function GateManager() {
         const qIdx = gate.questionIndex % questions.length;
         const q = questions[qIdx];
         if (!q) return null;
-        return <GateSet key={gate.z} question={q} gateZ={gate.z} />;
+        return <GateSet key={gate.z} question={q} gateZ={gate.z} questionIndex={gate.questionIndex} />;
       })}
     </>
   );

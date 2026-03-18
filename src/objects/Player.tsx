@@ -21,11 +21,10 @@ export function Player() {
     );
     meshRef.current.position.z = playerZ;
 
-    // Running bob animation
     bobPhase.current += delta * speed * 0.5;
     meshRef.current.position.y = 0.6 + Math.abs(Math.sin(bobPhase.current)) * 0.2;
 
-    updateCamera(state.camera, playerZ);
+    updateCamera(state.camera, meshRef.current.position.x, playerZ);
   });
 
   return (
@@ -36,7 +35,7 @@ export function Player() {
   );
 }
 
-function updateCamera(camera: Camera, playerZ: number) {
-  camera.position.set(0, 8, playerZ + 15);
-  camera.lookAt(0, 0, playerZ - 10);
+function updateCamera(camera: Camera, playerX: number, playerZ: number) {
+  camera.position.set(playerX * 0.3, 7, playerZ + 10);
+  camera.lookAt(0, 0, playerZ - 20);
 }
