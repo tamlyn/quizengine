@@ -8,8 +8,8 @@ export default function App() {
 
   return (
     <>
+      {phase !== "start" && <Game />}
       {phase === "start" && <StartScreen />}
-      {phase === "playing" && <Game />}
       {phase === "gameover" && <GameOverScreen />}
     </>
   );
