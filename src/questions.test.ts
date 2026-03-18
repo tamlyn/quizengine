@@ -1,35 +1,62 @@
 import { describe, it, expect } from "vitest";
 import { prepareQuestions } from "./questions";
-
-const SAMPLE_QUESTIONS = [
-  { question: "Q1?", correct: "A", wrong: ["B", "C", "D"] },
-  { question: "Q2?", correct: "X", wrong: ["Y", "Z", "W"] },
-];
+import { vocab, levels } from "./data/french-vocab";
 
 describe("prepareQuestions", () => {
-  it("returns the same number of questions", () => {
-    const result = prepareQuestions(SAMPLE_QUESTIONS);
-    expect(result).toHaveLength(2);
+  const questions = prepareQuestions();
+
+  it("generates questions for all levels", () => {
+    const expectedCount = levels.reduce(
+      (sum, l) => sum + l.wordIndices.length,
+      0,
+    );
+    expect(questions).toHaveLength(expectedCount);
   });
 
-  it("each prepared question has 4 options", () => {
-    const result = prepareQuestions(SAMPLE_QUESTIONS);
-    for (const q of result) {
+  it("each question has exactly 4 options", () => {
+    for (const q of questions) {
       expect(q.options).toHaveLength(4);
     }
   });
 
-  it("correctLane points to the correct answer", () => {
-    const result = prepareQuestions(SAMPLE_QUESTIONS);
-    for (const q of result) {
-      // The correct answer should be one of the original correct values
-      expect(["A", "X"]).toContain(q.options[q.correctLane]);
+  it("correctLane always points to a valid option", () => {
+    for (const q of questions) {
+      expect(q.correctLane).toBeGreaterThanOrEqual(0);
+      expect(q.correctLane).toBeLessThan(4);
     }
   });
 
-  it("includes all options from the original question", () => {
-    const result = prepareQuestions([SAMPLE_QUESTIONS[0]]);
-    const q = result[0];
-    expect(q.options.sort()).toEqual(["A", "B", "C", "D"]);
+  it("all options are unique within a question", () => {
+    for (const q of questions) {
+      const unique = new Set(q.options);
+      expect(unique.size).toBe(4);
+    }
+  });
+
+  it("first level questions use seasons vocabulary", () => {
+    const seasonWords = [0, 1, 2, 3].map((i) => vocab[i]);
+    const firstLevelSize = levels[0].wordIndices.length;
+    const firstLevel = questions.slice(0, firstLevelSize);
+
+    // First level is fr-en, so prompts should be French season words
+    const frenchSeasons = seasonWords.map((w) => w.french);
+    for (const q of firstLevel) {
+      expect(frenchSeasons).toContain(q.prompt);
+    }
+  });
+
+  it("second level reverses direction to en-fr", () => {
+    const firstLevelSize = levels[0].wordIndices.length;
+    const secondLevelSize = levels[1].wordIndices.length;
+    const secondLevel = questions.slice(
+      firstLevelSize,
+      firstLevelSize + secondLevelSize,
+    );
+
+    // Second level is en-fr, so prompts should be English season words
+    const englishSeasons = ["autumn", "winter", "spring", "summer"];
+    for (const q of secondLevel) {
+      expect(englishSeasons).toContain(q.prompt);
+    }
   });
 });

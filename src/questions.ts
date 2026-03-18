@@ -1,14 +1,13 @@
-import rawQuestions from "./data/questions.json";
-
-export interface Question {
-  question: string;
-  correct: string;
-  wrong: string[];
-}
+import {
+  vocab,
+  levels,
+  type VocabEntry,
+  type VocabLevel,
+  type Direction,
+} from "./data/french-vocab";
 
 export interface PreparedQuestion {
   prompt: string;
-  /** Options laid out across lanes 0-3, with correctLane indicating which is right */
   options: string[];
   correctLane: number;
 }
@@ -22,14 +21,37 @@ function shuffle<T>(arr: T[]): T[] {
   return out;
 }
 
-export function prepareQuestions(questions: Question[] = rawQuestions): PreparedQuestion[] {
-  const shuffled = shuffle(questions);
-  return shuffled.map((q) => {
-    const allOptions = shuffle([q.correct, ...q.wrong]);
+function pickDistractors(
+  pool: VocabEntry[],
+  correct: VocabEntry,
+  direction: Direction,
+  count: number,
+): string[] {
+  const answerSide = direction === "fr-en" ? "english" : "french";
+  const others = pool.filter((w) => w !== correct);
+  const shuffled = shuffle(others);
+  return shuffled.slice(0, count).map((w) => w[answerSide]);
+}
+
+function generateLevelQuestions(level: VocabLevel): PreparedQuestion[] {
+  const words = level.wordIndices.map((i) => vocab[i]);
+  const promptSide = level.direction === "fr-en" ? "french" : "english";
+  const answerSide = level.direction === "fr-en" ? "english" : "french";
+
+  // Each word appears once per level, shuffled
+  return shuffle(words).map((word) => {
+    const correctAnswer = word[answerSide];
+    const distractors = pickDistractors(words, word, level.direction, 3);
+    const allOptions = shuffle([correctAnswer, ...distractors]);
+
     return {
-      prompt: q.question,
+      prompt: word[promptSide],
       options: allOptions,
-      correctLane: allOptions.indexOf(q.correct),
+      correctLane: allOptions.indexOf(correctAnswer),
     };
   });
+}
+
+export function prepareQuestions(): PreparedQuestion[] {
+  return levels.flatMap(generateLevelQuestions);
 }
