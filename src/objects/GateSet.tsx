@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Gate } from "./Gate";
+import { Gate, GATE_HEIGHT, FILL_WIDTH, FILL_HEIGHT } from "./Gate";
+import { GateBreak } from "./GateBreak";
+import { ScoreParticles } from "./ScoreParticles";
 import { useGameStore } from "../store";
 import { laneX, GATE_SPACING } from "../constants";
 import type { PreparedQuestion } from "../questions";
@@ -13,6 +15,10 @@ interface GateSetProps {
 
 export function GateSet({ question, gateZ, questionIndex }: GateSetProps) {
   const passed = useRef(false);
+  const passedLane = useRef(0);
+  const passedCorrect = useRef(false);
+  const pointsEarned = useRef(0);
+  const [, forceRender] = useState(0);
 
   const magnetActive = useGameStore((s) => s.magnetActive);
   const currentQuestionIndex = useGameStore((s) => s.currentQuestionIndex);
@@ -23,14 +29,26 @@ export function GateSet({ question, gateZ, questionIndex }: GateSetProps) {
     if (passed.current || state.phase !== "playing") return;
 
     if (state.playerZ <= gateZ && gateZ - state.playerZ < 2) {
+      const isCorrect = state.lane === question.correctLane;
+
+      // Compute points before answerGate modifies state
+      if (isCorrect) {
+        const multiplier =
+          state.comboMultiplier * (state.doublePointsRemaining > 0 ? 2 : 1);
+        pointsEarned.current = 100 * multiplier;
+      }
+
+      passedLane.current = state.lane;
+      passedCorrect.current = isCorrect;
       passed.current = true;
 
-      const isCorrect = state.lane === question.correctLane;
       state.answerGate(isCorrect);
 
       if (state.magnetActive) {
         useGameStore.setState({ magnetActive: false });
       }
+
+      forceRender((v) => v + 1);
     }
   });
 
@@ -44,8 +62,27 @@ export function GateSet({ question, gateZ, questionIndex }: GateSetProps) {
           isCorrect={i === question.correctLane}
           highlight={magnetActive && isNextGate && i === question.correctLane}
           onPassed={passed.current}
+          shattered={passed.current && i === passedLane.current}
         />
       ))}
+
+      {/* Gate break animation for the lane the player passed through */}
+      {passed.current && (
+        <GateBreak
+          position={[laneX(passedLane.current), GATE_HEIGHT / 2, 0.02]}
+          color={passedCorrect.current ? "#2ecc71" : "#e74c3c"}
+          fillWidth={FILL_WIDTH}
+          fillHeight={FILL_HEIGHT}
+        />
+      )}
+
+      {/* Score fly-up on correct answer */}
+      {passed.current && passedCorrect.current && (
+        <ScoreParticles
+          position={[laneX(passedLane.current), GATE_HEIGHT / 2, 0.2]}
+          points={pointsEarned.current}
+        />
+      )}
     </group>
   );
 }

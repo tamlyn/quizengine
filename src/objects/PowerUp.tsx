@@ -1,6 +1,6 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import type { Mesh } from "three";
+import type { Mesh, MeshStandardMaterial } from "three";
 import { useGameStore, type PowerUpType } from "../store";
 import {
   laneX,
@@ -20,12 +20,131 @@ const POWER_UP_COLOURS: Record<PowerUpType, string> = {
   doublePoints: "#e74c3c",
 };
 
-function PowerUpItem({ type, position }: PowerUpItemProps) {
-  const meshRef = useRef<Mesh>(null);
-  const collected = useRef(false);
+const COLLECT_DURATION = 0.6;
+const BURST_COUNT = 8;
+
+interface BurstParticle {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  opacity: number;
+}
+
+function PowerUpBurst({
+  position,
+  color,
+  active,
+}: {
+  position: [number, number, number];
+  color: string;
+  active: boolean;
+}) {
+  const meshRefs = useRef<(Mesh | null)[]>([]);
+  const matRefs = useRef<(MeshStandardMaterial | null)[]>([]);
+  const started = useRef(false);
+  const done = useRef(false);
+
+  const particles = useMemo<BurstParticle[]>(() => {
+    const ps: BurstParticle[] = [];
+    for (let i = 0; i < BURST_COUNT; i++) {
+      const angle = (i / BURST_COUNT) * Math.PI * 2;
+      ps.push({
+        x: 0,
+        y: 0,
+        z: 0,
+        vx: Math.cos(angle) * (2 + Math.random() * 2),
+        vy: 1 + Math.random() * 3,
+        vz: Math.sin(angle) * (2 + Math.random() * 2),
+        opacity: 1,
+      });
+    }
+    return ps;
+  }, []);
 
   useFrame((_, delta) => {
-    if (!meshRef.current || collected.current) return;
+    if (!active || done.current) return;
+    started.current = true;
+
+    let allDone = true;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (p.opacity <= 0) continue;
+      allDone = false;
+
+      p.x += p.vx * delta;
+      p.y += p.vy * delta;
+      p.z += p.vz * delta;
+      p.vy -= 6 * delta;
+
+      p.opacity -= delta / COLLECT_DURATION;
+      if (p.opacity < 0) p.opacity = 0;
+
+      const mesh = meshRefs.current[i];
+      if (mesh) mesh.position.set(p.x, p.y, p.z);
+      const mat = matRefs.current[i];
+      if (mat) mat.opacity = p.opacity;
+    }
+    if (allDone) done.current = true;
+  });
+
+  if (!active || done.current) return null;
+
+  return (
+    <group position={position}>
+      {particles.map((p, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            meshRefs.current[i] = el;
+          }}
+          position={[p.x, p.y, p.z]}
+        >
+          <sphereGeometry args={[0.1, 6, 6]} />
+          <meshStandardMaterial
+            ref={(el) => {
+              matRefs.current[i] = el;
+            }}
+            color={color}
+            emissive={color}
+            emissiveIntensity={0.8}
+            transparent
+            opacity={p.opacity}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function PowerUpItem({ type, position }: PowerUpItemProps) {
+  const meshRef = useRef<Mesh>(null);
+  const matRef = useRef<MeshStandardMaterial>(null);
+  const collected = useRef(false);
+  const collectTimer = useRef(0);
+  const [burst, setBurst] = useState(false);
+
+  useFrame((_, delta) => {
+    if (!meshRef.current) return;
+
+    // Collection animation: scale up + fade out
+    if (collected.current) {
+      if (collectTimer.current > 0) {
+        collectTimer.current -= delta;
+        const t = 1 - collectTimer.current / COLLECT_DURATION;
+        meshRef.current.scale.setScalar(1 + t * 2);
+        if (matRef.current) {
+          matRef.current.opacity = 1 - t;
+          matRef.current.emissiveIntensity = 0.5 + t * 2;
+        }
+        if (collectTimer.current <= 0) {
+          meshRef.current.visible = false;
+        }
+      }
+      return;
+    }
 
     meshRef.current.rotation.y += delta * 2;
     meshRef.current.rotation.x += delta * 0.5;
@@ -40,20 +159,28 @@ function PowerUpItem({ type, position }: PowerUpItemProps) {
 
     if (dx < 1.5 && dz < 1.5) {
       collected.current = true;
-      meshRef.current.visible = false;
+      collectTimer.current = COLLECT_DURATION;
+      setBurst(true);
       state.collectPowerUp(type);
     }
   });
 
+  const color = POWER_UP_COLOURS[type];
+
   return (
-    <mesh ref={meshRef} position={position}>
-      <icosahedronGeometry args={[0.4, 0]} />
-      <meshStandardMaterial
-        color={POWER_UP_COLOURS[type]}
-        emissive={POWER_UP_COLOURS[type]}
-        emissiveIntensity={0.5}
-      />
-    </mesh>
+    <>
+      <mesh ref={meshRef} position={position}>
+        <icosahedronGeometry args={[0.4, 0]} />
+        <meshStandardMaterial
+          ref={matRef}
+          color={color}
+          emissive={color}
+          emissiveIntensity={0.5}
+          transparent
+        />
+      </mesh>
+      <PowerUpBurst position={position} color={color} active={burst} />
+    </>
   );
 }
 
