@@ -3,7 +3,7 @@ import { prepareQuestions } from "./questions";
 import { vocab, levels } from "./data/french-vocab";
 
 describe("prepareQuestions", () => {
-  const questions = prepareQuestions();
+  const questions = prepareQuestions("french");
 
   it("generates questions for all levels", () => {
     const expectedCount = levels.reduce(

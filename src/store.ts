@@ -8,7 +8,7 @@ import {
   DOUBLE_POINTS_QUESTIONS,
   LANE_COUNT,
 } from "./constants";
-import { prepareQuestions, type PreparedQuestion } from "./questions";
+import { prepareQuestions, quizPacks, type PreparedQuestion } from "./questions";
 
 export type Phase = "start" | "playing" | "gameover";
 export type Zone = "grass" | "desert" | "snow";
@@ -37,12 +37,14 @@ export interface GameState {
   zone: Zone;
 
   // Questions
+  selectedPack: string;
   questions: PreparedQuestion[];
   currentQuestionIndex: number;
   /** Z position of the next gate the player hasn't passed yet */
   nextGateZ: number;
 
   // Actions
+  selectPack: (packId: string) => void;
   startGame: () => void;
   switchLane: (direction: "left" | "right") => void;
   setLane: (lane: number) => void;
@@ -77,12 +79,16 @@ export const useGameStore = create<GameState>((set, get) => ({
   magnetActive: false,
   doublePointsRemaining: 0,
   zone: "grass",
+  selectedPack: quizPacks[0].id,
   questions: [],
   currentQuestionIndex: 0,
   nextGateZ: 0,
 
+  selectPack: (packId) => set({ selectedPack: packId }),
+
   startGame: () => {
-    const questions = prepareQuestions();
+    const { selectedPack } = get();
+    const questions = prepareQuestions(selectedPack);
     set({
       phase: "playing",
       lane: 1,

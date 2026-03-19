@@ -73,6 +73,34 @@ html, body, #root {
   transform: scale(0.97);
 }
 
+/* Pack selection */
+.pack-select {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.pack-btn {
+  font-size: 0.95rem;
+  padding: 0.5rem 1.2rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 1rem;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pack-btn:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.pack-btn-active {
+  border-color: #3498db;
+  background: rgba(52, 152, 219, 0.3);
+}
+
 /* HUD */
 .hud {
   position: fixed;

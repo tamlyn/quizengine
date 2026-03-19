@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Read(//private/tmp/**)",
-      "Bash(npm create:*)"
+      "Bash(npm create:*)",
+      "WebFetch(domain:api.github.com)",
+      "Bash(gh run:*)"
     ]
   }
 }
