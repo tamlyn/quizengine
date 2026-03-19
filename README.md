@@ -1,73 +1,45 @@
-# React + TypeScript + Vite
+# Quiz Runner
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A 3D endless runner quiz game built with React Three Fiber, targeting iPad. Players run forward automatically along a four-lane track, approaching gates that display possible answers to a question shown at the top of the screen. Swipe or tap to switch lanes and run through the correct gate.
 
-Currently, two official plugins are available:
+**Live at [quizengine.pages.dev](https://quizengine.pages.dev/)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Gameplay
 
-## React Compiler
+- The player auto-runs forward through sets of four answer gates
+- Correct gate: score points, build a streak, speed up
+- Wrong gate: lose a life, reset streak, slow down
+- Three consecutive wrong answers ends the run
+- Combo multiplier increases with streak length (2x at 3, 3x at 5, 4x at 10)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Power-ups
 
-## Expanding the ESLint configuration
+Collectible items spawn between gates:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Shield** (blue) — forgives one wrong answer
+- **Magnet** (yellow) — highlights the correct gate for the next question
+- **Double points** (red) — 2x score multiplier for the next 5 correct answers
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Environments
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The track environment changes as your score increases:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- Grassy field with trees (start)
+- Desert with cacti (500+ points)
+- Snowy landscape with rocks (1500+ points)
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Content
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Questions are data-driven from `src/data/french-vocab.ts`. The current pack teaches French vocabulary across 12 progressive levels:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. Seasons (French to English, then English to French)
+2. Weather words added progressively
+3. House vocabulary added progressively
+4. All words mixed
+
+Each level presents words with distractors drawn from the same pool. The system is designed to be swapped out for different subjects.
+
+## Controls
+
+- **iPad**: swipe left/right to change lane, or tap left/right half of screen
+- **Keyboard**: arrow keys or A/D
