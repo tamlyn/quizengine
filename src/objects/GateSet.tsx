@@ -13,12 +13,15 @@ interface GateSetProps {
   questionIndex: number;
 }
 
+interface PassData {
+  lane: number;
+  correct: boolean;
+  points: number;
+}
+
 export function GateSet({ question, gateZ, questionIndex }: GateSetProps) {
-  const passed = useRef(false);
-  const passedLane = useRef(0);
-  const passedCorrect = useRef(false);
-  const pointsEarned = useRef(0);
-  const [, forceRender] = useState(0);
+  const passedRef = useRef(false);
+  const [passData, setPassData] = useState<PassData | null>(null);
 
   const magnetActive = useGameStore((s) => s.magnetActive);
   const currentQuestionIndex = useGameStore((s) => s.currentQuestionIndex);
@@ -26,29 +29,26 @@ export function GateSet({ question, gateZ, questionIndex }: GateSetProps) {
 
   useFrame(() => {
     const state = useGameStore.getState();
-    if (passed.current || state.phase !== "playing") return;
+    if (passedRef.current || state.phase !== "playing") return;
 
     if (state.playerZ <= gateZ && gateZ - state.playerZ < 2) {
       const isCorrect = state.lane === question.correctLane;
 
-      // Compute points before answerGate modifies state
+      let pts = 0;
       if (isCorrect) {
         const multiplier =
           state.comboMultiplier * (state.doublePointsRemaining > 0 ? 2 : 1);
-        pointsEarned.current = 100 * multiplier;
+        pts = 100 * multiplier;
       }
 
-      passedLane.current = state.lane;
-      passedCorrect.current = isCorrect;
-      passed.current = true;
+      passedRef.current = true;
+      setPassData({ lane: state.lane, correct: isCorrect, points: pts });
 
       state.answerGate(isCorrect);
 
       if (state.magnetActive) {
         useGameStore.setState({ magnetActive: false });
       }
-
-      forceRender((v) => v + 1);
     }
   });
 
@@ -61,26 +61,24 @@ export function GateSet({ question, gateZ, questionIndex }: GateSetProps) {
           label={option}
           isCorrect={i === question.correctLane}
           highlight={magnetActive && isNextGate && i === question.correctLane}
-          onPassed={passed.current}
-          shattered={passed.current && i === passedLane.current}
+          onPassed={passData !== null}
+          shattered={passData !== null && i === passData.lane}
         />
       ))}
 
-      {/* Gate break animation for the lane the player passed through */}
-      {passed.current && (
+      {passData && (
         <GateBreak
-          position={[laneX(passedLane.current), GATE_HEIGHT / 2, 0.02]}
-          color={passedCorrect.current ? "#2ecc71" : "#e74c3c"}
+          position={[laneX(passData.lane), GATE_HEIGHT / 2, 0.02]}
+          color={passData.correct ? "#2ecc71" : "#e74c3c"}
           fillWidth={FILL_WIDTH}
           fillHeight={FILL_HEIGHT}
         />
       )}
 
-      {/* Score fly-up on correct answer */}
-      {passed.current && passedCorrect.current && (
+      {passData?.correct && (
         <ScoreParticles
-          position={[laneX(passedLane.current), GATE_HEIGHT / 2, 0.2]}
-          points={pointsEarned.current}
+          position={[laneX(passData.lane), GATE_HEIGHT / 2, 0.2]}
+          points={passData.points}
         />
       )}
     </group>
@@ -96,7 +94,7 @@ export function GateManager() {
   const gatesRef = useRef<GateEntry[]>([]);
   const nextGateZ = useRef(-GATE_SPACING);
   const nextQuestionIndex = useRef(0);
-  const [, forceRender] = useState(0);
+  const [gates, setGates] = useState<GateEntry[]>([]);
 
   const questions = useGameStore((s) => s.questions);
   const phase = useGameStore((s) => s.phase);
@@ -104,6 +102,7 @@ export function GateManager() {
   useEffect(() => {
     if (phase === "playing") {
       gatesRef.current = [];
+      setGates([]); // eslint-disable-line react-hooks/set-state-in-effect -- intentional reset on game restart
       nextGateZ.current = -GATE_SPACING;
       nextQuestionIndex.current = 0;
     }
@@ -130,12 +129,12 @@ export function GateManager() {
     );
     if (gatesRef.current.length !== before) changed = true;
 
-    if (changed) forceRender((v) => v + 1);
+    if (changed) setGates([...gatesRef.current]);
   });
 
   return (
     <>
-      {gatesRef.current.map((gate) => {
+      {gates.map((gate) => {
         const qIdx = gate.questionIndex % questions.length;
         const q = questions[qIdx];
         if (!q) return null;

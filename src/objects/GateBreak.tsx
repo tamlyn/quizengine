@@ -41,6 +41,7 @@ export function GateBreak({
   const matRefs = useRef<(MeshStandardMaterial | null)[]>([]);
   const done = useRef(false);
 
+  /* eslint-disable react-hooks/purity -- random initial values for animation */
   const fragments = useMemo<Fragment[]>(() => {
     const frags: Fragment[] = [];
     const fw = fillWidth / COLS;
@@ -70,7 +71,9 @@ export function GateBreak({
     }
     return frags;
   }, [fillWidth, fillHeight]);
+  /* eslint-enable react-hooks/purity */
 
+  /* eslint-disable react-hooks/immutability -- imperative animation in R3F useFrame */
   useFrame((_, delta) => {
     if (done.current) return;
     let allDone = true;
@@ -103,6 +106,7 @@ export function GateBreak({
     }
     if (allDone) done.current = true;
   });
+  /* eslint-enable react-hooks/immutability */
 
   if (done.current) return null;
 

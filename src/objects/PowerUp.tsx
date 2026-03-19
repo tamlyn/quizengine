@@ -47,6 +47,7 @@ function PowerUpBurst({
   const started = useRef(false);
   const done = useRef(false);
 
+  /* eslint-disable react-hooks/purity -- random initial values for animation */
   const particles = useMemo<BurstParticle[]>(() => {
     const ps: BurstParticle[] = [];
     for (let i = 0; i < BURST_COUNT; i++) {
@@ -63,7 +64,9 @@ function PowerUpBurst({
     }
     return ps;
   }, []);
+  /* eslint-enable react-hooks/purity */
 
+  /* eslint-disable react-hooks/immutability -- imperative animation in R3F useFrame */
   useFrame((_, delta) => {
     if (!active || done.current) return;
     started.current = true;
@@ -89,6 +92,7 @@ function PowerUpBurst({
     }
     if (allDone) done.current = true;
   });
+  /* eslint-enable react-hooks/immutability */
 
   if (!active || done.current) return null;
 
@@ -195,13 +199,14 @@ const TYPES: PowerUpType[] = ["shield", "magnet", "doublePoints"];
 export function PowerUpManager() {
   const spawnedRef = useRef<SpawnedPowerUp[]>([]);
   const nextSpawnZ = useRef(-GATE_SPACING / 2);
-  const [, forceRender] = useState(0);
+  const [spawned, setSpawned] = useState<SpawnedPowerUp[]>([]);
 
   const phase = useGameStore((s) => s.phase);
 
   useEffect(() => {
     if (phase === "playing") {
       spawnedRef.current = [];
+      setSpawned([]); // eslint-disable-line react-hooks/set-state-in-effect -- intentional reset on game restart
       nextSpawnZ.current = -GATE_SPACING / 2;
     }
   }, [phase]);
@@ -226,16 +231,16 @@ export function PowerUpManager() {
 
     const before = spawnedRef.current.length;
     spawnedRef.current = spawnedRef.current.filter(
-      (p) => p.z < playerZ + GATE_SPACING,
+      (sp) => sp.z < playerZ + GATE_SPACING,
     );
     if (spawnedRef.current.length !== before) changed = true;
 
-    if (changed) forceRender((v) => v + 1);
+    if (changed) setSpawned([...spawnedRef.current]);
   });
 
   return (
     <>
-      {spawnedRef.current.map((p) => (
+      {spawned.map((p) => (
         <PowerUpItem
           key={`${p.z}-${p.lane}`}
           type={p.type}

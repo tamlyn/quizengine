@@ -29,6 +29,7 @@ export function ScoreParticles({ position, points }: ScoreParticlesProps) {
   const textY = useRef(0);
   const textOpacity = useRef(1);
 
+  /* eslint-disable react-hooks/purity -- random initial values for animation */
   const particles = useMemo<Particle[]>(() => {
     const ps: Particle[] = [];
     for (let i = 0; i < PARTICLE_COUNT; i++) {
@@ -44,7 +45,9 @@ export function ScoreParticles({ position, points }: ScoreParticlesProps) {
     }
     return ps;
   }, []);
+  /* eslint-enable react-hooks/purity */
 
+  /* eslint-disable react-hooks/immutability -- imperative animation in R3F useFrame */
   useFrame((_, delta) => {
     if (done.current) return;
 
@@ -83,6 +86,7 @@ export function ScoreParticles({ position, points }: ScoreParticlesProps) {
     }
     if (allDone) done.current = true;
   });
+  /* eslint-enable react-hooks/immutability */
 
   if (done.current) return null;
 

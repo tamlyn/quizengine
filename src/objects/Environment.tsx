@@ -95,6 +95,7 @@ export function Environment() {
     const z = useGameStore.getState().zone;
     targetColour.current.set(ZONE_COLOURS[z].sky);
     currentColour.current.lerp(targetColour.current, 2 * delta);
+    // eslint-disable-next-line react-hooks/immutability -- imperative scene update in R3F useFrame
     scene.background = currentColour.current;
   });
 
